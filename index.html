@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>لوحة النسخ السريع</title>
+
+  <!-- خط عربي أنيق (Cairo) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    :root {
+      --bg-base: #060919;
+      --bg-grad-1: #0b112c;
+      --bg-grad-2: #120c29;
+      --orb-1: rgba(99, 102, 241, 0.42);
+      --orb-2: rgba(168, 85, 247, 0.36);
+      --orb-3: rgba(34, 211, 238, 0.30);
+      --orb-4: rgba(236, 72, 153, 0.24);
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --accent-glow: rgba(56, 189, 248, 0.38);
+      --glass-bg: rgba(15, 23, 42, 0.46);
+      --glass-bg-hover: rgba(20, 30, 56, 0.62);
+      --glass-border: rgba(148, 163, 184, 0.18);
+      --glass-border-hover: rgba(125, 211, 252, 0.42);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { min-height: 100%; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Cairo", -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: radial-gradient(circle at 20% 15%, var(--bg-grad-1) 0%, var(--bg-base) 55%, var(--bg-grad-2) 100%);
+      color: #f1f5f9;
+      overflow-x: hidden;
+    }
+
+    /* ===== الخلفية الخيالية المتحركة ===== */
+    .cosmos-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(85px);
+      opacity: 0.9;
+      will-change: transform;
+    }
+
+    .orb-1 {
+      width: 56vw; height: 56vw; max-width: 720px; max-height: 720px;
+      top: -18%; right: -12%;
+      background: radial-gradient(circle, var(--orb-1) 0%, transparent 70%);
+      animation: drift1 22s ease-in-out infinite alternate;
+    }
+
+    .orb-2 {
+      width: 50vw; height: 50vw; max-width: 650px; max-height: 650px;
+      bottom: -15%; left: -10%;
+      background: radial-gradient(circle, var(--orb-2) 0%, transparent 70%);
+      animation: drift2 26s ease-in-out infinite alternate;
+    }
+
+    .orb-3 {
+      width: 44vw; height: 44vw; max-width: 560px; max-height: 560px;
+      top: 32%; left: 20%;
+      background: radial-gradient(circle, var(--orb-3) 0%, transparent 70%);
+      animation: drift3 20s ease-in-out infinite alternate;
+    }
+
+    .orb-4 {
+      width: 38vw; height: 38vw; max-width: 480px; max-height: 480px;
+      bottom: 18%; right: 12%;
+      background: radial-gradient(circle, var(--orb-4) 0%, transparent 70%);
+      animation: drift4 24s ease-in-out infinite alternate;
+    }
+
+    @keyframes drift1 {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(-80px, 70px) scale(1.16); }
+    }
+    @keyframes drift2 {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(90px, -65px) scale(1.14); }
+    }
+    @keyframes drift3 {
+      0% { transform: translate(0, 0) scale(0.95); }
+      100% { transform: translate(-60px, -80px) scale(1.2); }
+    }
+    @keyframes drift4 {
+      0% { transform: translate(0, 0) scale(1.05); }
+      100% { transform: translate(55px, 60px) scale(0.92); }
+    }
+
+    #stars-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    /* ===== الزجاج الضبابي ===== */
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+      transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .glass-card:hover {
+      transform: translateY(-2px);
+      background: var(--glass-bg-hover);
+      border-color: var(--glass-border-hover);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+
+    .glass-input {
+      background: rgba(9, 14, 28, 0.56);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      color: #f1f5f9;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .glass-input::placeholder { color: rgba(148, 163, 184, 0.72); }
+    .glass-input:focus {
+      outline: none;
+      background: rgba(9, 14, 28, 0.78);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+      color: #06101f;
+      font-weight: 700;
+      box-shadow: 0 6px 20px var(--accent-glow);
+      transition: transform 0.18s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+    .btn-primary:hover { transform: translateY(-1px); filter: brightness(1.08); }
+    .btn-primary:active { transform: translateY(0); }
+
+    .btn-copied {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+      color: #ffffff !important;
+      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.45) !important;
+    }
+
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.03); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 999px; }
+  </style>
+</head>
+
+<body class="antialiased">
+  <!-- خلفية الأورورا والنجوم -->
+  <div class="cosmos-bg" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="orb orb-4"></div>
+  </div>
+  <canvas id="stars-canvas" aria-hidden="true"></canvas>
+
+  <main class="relative z-10 max-w-2xl mx-auto px-4 sm:px-6 py-8 sm:py-12 pb-20">
+    <!-- الترويسة -->
+    <header class="mb-6">
+      <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight flex items-center gap-2.5 text-white drop-shadow">
+        <span>📋</span>
+        <span>لوحة النسخ السريع</span>
+      </h1>
+      <p class="text-sm sm:text-base text-slate-300/90 mt-1.5">
+        احفظ الجمل والروابط التي تنسخها كثيراً، ثم انسخها بضغطة واحدة.
+      </p>
+    </header>
+
+    <!-- صندوق الإضافة -->
+    <section id="add-box" class="glass rounded-3xl p-4 sm:p-5 mb-5">
+      <input
+        id="title-input"
+        type="text"
+        placeholder="عنوان (اختياري) مثل: رابط موقعي"
+        class="glass-input w-full rounded-2xl px-4 py-2.5 text-sm sm:text-base mb-3"
+      >
+      <textarea
+        id="text-input"
+        placeholder="الصق النص هنا ثم اضغط حفظ"
+        class="glass-input w-full rounded-2xl px-4 py-3 text-sm sm:text-base min-h-[108px] resize-y leading-relaxed mb-3"
+      ></textarea>
+      <div class="flex flex-wrap items-center gap-3">
+        <button type="button" id="save-btn" class="btn-primary rounded-2xl px-6 py-2.5 text-sm sm:text-base cursor-pointer">
+          حفظ
+        </button>
+        <span class="text-xs sm:text-sm text-slate-400">أو اضغط Ctrl/Command + Enter</span>
+      </div>
+    </section>
+
+    <!-- شريط الأدوات -->
+    <div class="flex items-center justify-between gap-2 mb-4 px-1">
+      <span id="count" class="text-sm text-slate-300 font-semibold">0 عنصر محفوظ</span>
+      <button
+        type="button"
+        id="clear-btn"
+        class="rounded-xl px-4 py-1.5 text-xs sm:text-sm bg-white/10 hover:bg-rose-500/25 border border-white/15 hover:border-rose-400/35 text-slate-200 hover:text-rose-200 transition cursor-pointer"
+      >
+        مسح الكل
+      </button>
+    </div>
+
+    <!-- قائمة البطاقات -->
+    <section id="list" class="space-y-3" aria-live="polite"></section>
+  </main>
+
+  <!-- نافذة التأكيد المخصصة (بدلاً من confirm()) -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+    <div class="glass rounded-3xl max-w-sm w-full p-6 text-center border border-white/20">
+      <h2 class="text-lg font-bold text-white mb-2">هل تريد حذف كل العناصر؟</h2>
+      <p class="text-sm text-slate-300 mb-5">سيتم مسح جميع النصوص المحفوظة نهائياً.</p>
+      <div class="flex items-center justify-center gap-3">
+        <button type="button" id="confirm-yes-btn" class="flex-1 rounded-2xl py-2.5 text-sm font-bold bg-rose-500 hover:bg-rose-600 text-white transition cursor-pointer">
+          مسح الكل
+        </button>
+        <button type="button" id="confirm-no-btn" class="flex-1 rounded-2xl py-2.5 text-sm font-semibold bg-white/10 hover:bg-white/20 border border-white/15 text-slate-100 transition cursor-pointer">
+          إلغاء
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var KEY = "copy-board-items";
+      var items = [];
+
+      function load() {
+        try {
+          var saved = JSON.parse(localStorage.getItem(KEY));
+          items = Array.isArray(saved) ? saved : [];
+        } catch (e) {
+          items = [];
+        }
+      }
+
+      function store() {
+        try {
+          localStorage.setItem(KEY, JSON.stringify(items));
+        } catch (e) {}
+      }
+
+      function copyText(text, done) {
+        function fallback() {
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          var ok = false;
+          try { ok = document.execCommand("copy"); } catch (e) {}
+          document.body.removeChild(ta);
+          done(ok);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () { done(true); }, fallback);
+        } else {
+          fallback();
+        }
+      }
+
+      function render() {
+        var list = document.getElementById("list");
+        list.innerHTML = "";
+        document.getElementById("count").textContent = items.length + " عنصر محفوظ";
+
+        if (items.length === 0) {
+          var empty = document.createElement("div");
+          empty.className = "glass rounded-3xl py-10 px-6 text-center text-slate-300";
+          empty.textContent = "لا يوجد شيء محفوظ بعد.";
+          list.appendChild(empty);
+          return;
+        }
+
+        items.forEach(function (item, index) {
+          var card = document.createElement("article");
+          card.className = "glass-card rounded-3xl p-4 sm:p-5";
+
+          if (item.title) {
+            var titleEl = document.createElement("h3");
+            titleEl.className = "font-bold text-base text-white mb-2";
+            titleEl.textContent = item.title;
+            card.appendChild(titleEl);
+          }
+
+          var body = document.createElement("div");
+          body.className = "whitespace-pre-wrap break-words text-sm sm:text-base leading-relaxed text-slate-200 bg-slate-950/35 border border-white/10 rounded-2xl p-3.5 max-h-44 overflow-auto mb-3.5";
+          body.textContent = item.text;
+          card.appendChild(body);
+
+          var row = document.createElement("div");
+          row.className = "flex items-center gap-2";
+
+          var copyBtn = document.createElement("button");
+          copyBtn.type = "button";
+          copyBtn.className = "btn-primary rounded-xl px-5 py-1.5 text-xs sm:text-sm cursor-pointer";
+          copyBtn.textContent = "نسخ";
+          copyBtn.onclick = function () {
+            copyText(item.text, function (ok) {
+              copyBtn.textContent = ok ? "تم النسخ ✓" : "تعذّر النسخ";
+              if (ok) copyBtn.classList.add("btn-copied");
+              setTimeout(function () {
+                copyBtn.textContent = "نسخ";
+                copyBtn.classList.remove("btn-copied");
+              }, 1400);
+            });
+          };
+
+          var delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "rounded-xl px-4 py-1.5 text-xs sm:text-sm bg-rose-500/15 hover:bg-rose-500/30 border border-rose-400/25 text-rose-200 transition cursor-pointer";
+          delBtn.textContent = "حذف";
+          delBtn.onclick = function () {
+            items.splice(index, 1);
+            store();
+            render();
+          };
+
+          row.appendChild(copyBtn);
+          row.appendChild(delBtn);
+          card.appendChild(row);
+          list.appendChild(card);
+        });
+      }
+
+      function save() {
+        var titleBox = document.getElementById("title-input");
+        var textBox = document.getElementById("text-input");
+        var text = textBox.value.trim();
+        if (!text) {
+          textBox.focus();
+          return;
+        }
+        items.unshift({ title: titleBox.value.trim(), text: text });
+        store();
+        titleBox.value = "";
+        textBox.value = "";
+        render();
+        textBox.focus();
+      }
+
+      document.getElementById("save-btn").onclick = save;
+
+      document.getElementById("text-input").addEventListener("keydown", function (e) {
+        if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) save();
+      });
+
+      var modal = document.getElementById("confirm-modal");
+      document.getElementById("clear-btn").onclick = function () {
+        if (!items.length) return;
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+      };
+      document.getElementById("confirm-no-btn").onclick = function () {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      };
+      document.getElementById("confirm-yes-btn").onclick = function () {
+        items = [];
+        store();
+        render();
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      };
+      modal.addEventListener("click", function (e) {
+        if (e.target === modal) {
+          modal.classList.add("hidden");
+          modal.classList.remove("flex");
+        }
+      });
+
+      // نجوم متلألئة على Canvas
+      var canvas = document.getElementById("stars-canvas");
+      var ctx = canvas.getContext("2d");
+      var stars = [];
+
+      function resizeStars() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        var count = Math.min(Math.floor((canvas.width * canvas.height) / 14000), 110);
+        stars = [];
+        for (var i = 0; i < count; i++) {
+          stars.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            r: Math.random() * 1.5 + 0.4,
+            alpha: Math.random() * 0.7 + 0.2,
+            speed: Math.random() * 0.015 + 0.004,
+            dir: Math.random() > 0.5 ? 1 : -1,
+            vy: -(Math.random() * 0.14 + 0.03)
+          });
+        }
+      }
+
+      function drawStars() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (var i = 0; i < stars.length; i++) {
+          var s = stars[i];
+          s.alpha += s.speed * s.dir;
+          if (s.alpha >= 0.92 || s.alpha <= 0.18) s.dir *= -1;
+          s.y += s.vy;
+          if (s.y < -4) {
+            s.y = canvas.height + 4;
+            s.x = Math.random() * canvas.width;
+          }
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(255, 255, 255, " + s.alpha.toFixed(2) + ")";
+          ctx.fill();
+        }
+        requestAnimationFrame(drawStars);
+      }
+
+      window.addEventListener("resize", resizeStars);
+      window.addEventListener("load", function () {
+        resizeStars();
+        drawStars();
+      });
+
+      load();
+      render();
+    })();
+  </script>
+</body>
+</html>
